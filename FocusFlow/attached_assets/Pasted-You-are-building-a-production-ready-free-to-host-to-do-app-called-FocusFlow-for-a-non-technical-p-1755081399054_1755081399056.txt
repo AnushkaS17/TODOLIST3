@@ -1,0 +1,53 @@
+You are building a production-ready, free-to-host to-do app called “FocusFlow” for a non-technical product manager. 
+Requirements:
+
+STACK
+- Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui, lucide-react icons.
+- PWA: add a manifest.json and a service worker; installable and works offline. 
+- Storage: IndexedDB via Dexie for offline-first. Provide a thin data layer (tasks, projects, tags).
+- Optional cloud sync (put behind a feature flag): Supabase (SQL + Row Level Security). Provide SQL schema and minimal API routes to sync when online. Read env from `.env.local`:
+  NEXT_PUBLIC_SUPABASE_URL=
+  NEXT_PUBLIC_SUPABASE_ANON_KEY=
+
+FEATURES (MVP)
+- Add/edit/delete tasks quickly with natural language parsing for due date (e.g., “pay bill tomorrow 5pm”).
+- Fields: title, description, dueDate, priority (low/med/high), tags, project, subtasks, completed, createdAt, updatedAt.
+- Reminders (client-side notifications when possible).
+- Views:
+  1) Inbox (all tasks)
+  2) Today / Upcoming (calendar-style)
+  3) Filters (saved searches like “due this week”, “high priority”, “@work”)
+  4) Eisenhower Matrix board (Do Now / Plan / Delegate / Delete), auto-place by priority+dueDate, but allow drag and drop.
+- Focus Mode: built-in Pomodoro timer (25/5 with editable durations). Start a timer from any task.
+- Accessibility: keyboard shortcuts (quick add, complete, navigate), good contrast, semantic HTML.
+- Responsive UI that looks great on mobile and desktop.
+
+UI/UX
+- Clean dashboard shell with left sidebar (Projects, Tags, Saved Filters), top bar with search + quick add.
+- Use shadcn/ui Cards, Dialogs, Dropdowns, Toaster for toasts.
+- Include empty states and helpful onboarding tips.
+- Follow NN/g basics (predictable menus, contrast, clear labels).
+
+ARCHITECTURE
+- Local-first: all operations work offline in IndexedDB; when “Sync” is enabled, sync deltas to Supabase with conflict resolution (last-write-wins for now; annotate conflicts).
+- Provide a small `lib/ai/heuristics.ts` that auto-suggests priority and Eisenhower quadrant using simple rules (due soon => urgent; many subtasks => important).
+- Add unit tests for the parsing and data layer (Vitest).
+
+DELIVERABLES
+- Full Next.js app with:
+  - `/app` routes: dashboard, today, upcoming, matrix, settings.
+  - Reusable components: TaskItem, TaskEditor (modal), PomodoroWidget, EisenhowerBoard, CalendarView.
+  - `db` folder for Dexie schema/migrations; `lib/sync` for Supabase sync.
+  - `lib/nlp/parseDueDate.ts` (use chrono-node or a lightweight parser).
+  - PWA files: `public/manifest.json`, service worker setup.
+  - `README.md` with: run instructions, env setup, Supabase SQL schema, and “Deploy to Vercel” steps.
+  - Seed data script for demo tasks.
+- Keep it dependency-light and free-tier friendly.
+
+After generating, run the app and verify:
+- Tasks persist offline.
+- Add a task like “Send invoice Friday 3pm #work !high” parses correctly.
+- Eisenhower board supports drag/drop between quadrants.
+- Pomodoro timer works and logs completed “pomodoros” on a task.
+
+Finally, commit to Git and prepare for Vercel deployment.
